@@ -25,7 +25,7 @@ server:
 
 jwt:
   secret: ${JWT_SECRET:zagreb-open-festivals-super-secret-key-change-me-in-production-1234567890}
-  expiration-ms: ${JWT_EXPIRATION_MS:60000}          # 1 minuta - namjerno kratko, da se refresh flow odmah vidi u praksi
+  expiration-ms: ${JWT_EXPIRATION_MS:900000}          # 1 minuta - namjerno kratko, da se refresh flow odmah vidi u praksi
   refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}  # 7 dana
   refresh-cookie:
     secure: ${JWT_REFRESH_COOKIE_SECURE:false}       # true na produkciji (HTTPS)

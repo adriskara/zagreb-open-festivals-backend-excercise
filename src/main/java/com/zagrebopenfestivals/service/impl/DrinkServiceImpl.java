@@ -2,11 +2,16 @@ package com.zagrebopenfestivals.service.impl;
 
 import com.zagrebopenfestivals.dto.request.DrinkRequest;
 import com.zagrebopenfestivals.dto.response.DrinkResponse;
+import com.zagrebopenfestivals.entity.Drink;
+import com.zagrebopenfestivals.entity.Festival;
+import com.zagrebopenfestivals.exception.ResourceNotFoundException;
+import com.zagrebopenfestivals.mapper.DrinkMapper;
 import com.zagrebopenfestivals.repository.DrinkRepository;
 import com.zagrebopenfestivals.repository.FestivalRepository;
 import com.zagrebopenfestivals.service.DrinkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -31,24 +36,48 @@ public class DrinkServiceImpl implements DrinkService {
 
     private final DrinkRepository drinkRepository;
     private final FestivalRepository festivalRepository;
+    private final DrinkMapper drinkMapper;
 
     @Override
+    @Transactional(readOnly = true)
     public List<DrinkResponse> getAllByFestival(Long festivalId) {
-        throw new UnsupportedOperationException("TODO: implementirati DrinkService#getAllByFestival");
+        //throw new UnsupportedOperationException("TODO: implementirati DrinkService#getAllByFestival");
+        return drinkRepository.findAllByFestivalId(festivalId).stream()
+                .map(drinkMapper::toResponse)
+                .toList();
     }
 
     @Override
+    @Transactional
     public DrinkResponse create(Long festivalId, DrinkRequest request) {
-        throw new UnsupportedOperationException("TODO: implementirati DrinkService#create");
+        //throw new UnsupportedOperationException("TODO: implementirati DrinkService#create");
+        Festival festival=festivalRepository.findById(festivalId).orElseThrow(()-> ResourceNotFoundException.of("Festival", festivalId));
+        Drink drink =Drink.builder()
+                .name(request.name())
+                .price(request.price())
+                .festival(festival)
+                .build();
+        Drink saved = drinkRepository.save(drink);
+        return drinkMapper.toResponse(saved);
     }
 
     @Override
+    @Transactional
     public DrinkResponse update(Long id, DrinkRequest request) {
-        throw new UnsupportedOperationException("TODO: implementirati DrinkService#update");
+        //throw new UnsupportedOperationException("TODO: implementirati DrinkService#update");
+        Drink drink = drinkRepository.findById(id).orElseThrow(()->ResourceNotFoundException.of("Drink", id));
+        drink.setName(request.name());
+        drink.setPrice(request.price());
+        return drinkMapper.toResponse(drink);
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        throw new UnsupportedOperationException("TODO: implementirati DrinkService#delete");
+        //throw new UnsupportedOperationException("TODO: implementirati DrinkService#delete");
+        if (!drinkRepository.existsById(id)){
+            throw ResourceNotFoundException.of("Drink", id);
+        }
+        drinkRepository.deleteById(id);
     }
 }
